@@ -9,6 +9,7 @@ interface GenerateResponse {
   images: string[];
   count: number;
   style: string;
+  mode: string;
 }
 
 export default function Home() {
@@ -16,7 +17,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleGenerate = async (prompt: string, count: number, styleId: string) => {
+  const handleGenerate = async (prompt: string, count: number, styleId: string, modeId: string) => {
     setIsLoading(true);
     setError(null);
 
@@ -26,7 +27,7 @@ export default function Home() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt, count, styleId }),
+        body: JSON.stringify({ prompt, count, styleId, modeId }),
       });
 
       if (!response.ok) {
@@ -71,7 +72,7 @@ export default function Home() {
               Create Beautiful Images
             </h2>
             <p className="text-warmth-600 dark:text-warmth-300 max-w-md mx-auto">
-              Describe what you want to see, pick a style, and let the magic happen ✨
+              Enter words to combine into a scene, pick a style, and let the magic happen ✨
             </p>
           </section>
 
@@ -141,4 +142,3 @@ export default function Home() {
     </main>
   );
 }
-

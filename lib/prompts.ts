@@ -1,75 +1,96 @@
 export interface PromptStyle {
   id: string;
-  type: string;
   label: string;
-  promptText: string;
+  description: string;
+}
+
+export interface PromptMode {
+  id: string;
+  label: string;
   description: string;
 }
 
 /**
- * Array of prompt styles for image generation.
- * Each style wraps the user's input with specific artistic direction.
- * 
- * Use {{userInput}} as placeholder for the user's prompt.
+ * Available visual styles for image generation.
  */
 export const promptStyles: PromptStyle[] = [
   {
-    id: 'basic',
-    type: 'basic',
-    label: 'Basic',
-    promptText: 'Create an illustration: {{userInput}}',
-    description: 'Straightforward image generation',
-  },
-  {
     id: 'minimalist',
-    type: 'minimalist',
-    label: 'Minimalist',
-    promptText: 'Create a clean, minimalist illustration with simple shapes, soft colors, and plenty of white space: {{userInput}}',
-    description: 'Clean and simple with soft colors',
+    label: 'Minimalist Illustration',
+    description: 'Clean, simple sketch with clear symbolism',
   },
   {
-    id: 'artistic',
-    type: 'artistic',
-    label: 'Artistic',
-    promptText: 'Create an artistic, painterly illustration with expressive brushstrokes and a warm color palette: {{userInput}}',
-    description: 'Expressive and painterly',
+    id: 'animation',
+    label: 'Animation',
+    description: 'Simple 2D cartoon animation style',
   },
   {
-    id: 'sketch',
-    type: 'sketch',
-    label: 'Sketch',
-    promptText: 'Create a charming hand-drawn sketch illustration with pencil-like lines and a gentle, whimsical feel: {{userInput}}',
-    description: 'Hand-drawn sketch style',
-  },
-  {
-    id: 'educational',
-    type: 'educational',
-    label: 'Educational',
-    promptText: 'Create a clear, friendly educational illustration suitable for children aged 9-15, with bright colors and easy-to-understand imagery: {{userInput}}',
-    description: 'Kid-friendly educational style',
-  },
-  {
-    id: 'watercolor',
-    type: 'watercolor',
-    label: 'Watercolor',
-    promptText: 'Create a soft watercolor illustration with gentle color washes, fluid edges, and a dreamy atmosphere: {{userInput}}',
-    description: 'Soft watercolor painting',
+    id: 'realistic',
+    label: 'Realistic',
+    description: 'Photorealistic imagery',
   },
 ];
 
 /**
- * Interpolates user input into a prompt template.
- * Replaces {{userInput}} placeholder with the actual user prompt.
+ * Available composition modes for how to interpret user input.
  */
-export function buildPrompt(styleId: string, userInput: string): string {
-  const style = promptStyles.find((s) => s.id === styleId);
-  
-  if (!style) {
-    // Fallback to basic style if not found
-    return `Create an illustration: ${userInput}`;
+export const promptModes: PromptMode[] = [
+  {
+    id: 'scene',
+    label: 'Scene',
+    description: 'Combine elements into a cohesive narrative scene',
+  },
+];
+
+/**
+ * Builds the final prompt combining style, mode, and user input.
+ */
+export function buildPrompt(styleId: string, modeId: string, userInput: string): string {
+  const parts: string[] = [];
+
+  // Style-specific instructions
+  switch (styleId) {
+    case 'minimalist':
+      parts.push('Generate a minimalistic illustration.');
+      parts.push('Style: Clean, minimalist sketch with simple shapes, soft colors, and clear symbolism.');
+      parts.push('The image should be simple and memorable.');
+      parts.push('No text in the image.');
+      break;
+    case 'animation':
+      parts.push('Generate an illustration in simple 2D animation style.');
+      parts.push('Style: Cartoon-like with clean lines, bright colors, and friendly characters.');
+      parts.push('Think simple animated TV show aesthetic.');
+      parts.push('No text in the image.');
+      break;
+    case 'realistic':
+      parts.push('Generate a photorealistic image.');
+      parts.push('Style: Realistic, detailed, like a high-quality photograph.');
+      parts.push('Natural lighting and accurate proportions.');
+      parts.push('No text in the image.');
+      break;
+    default:
+      parts.push('Generate an illustration.');
   }
-  
-  return style.promptText.replace('{{userInput}}', userInput);
+
+  // Mode-specific instructions
+  switch (modeId) {
+    case 'scene':
+      parts.push('IMPORTANT: Create a single cohesive SCENE that combines all the given elements together.');
+      parts.push('Do NOT draw the elements separately - instead, compose them into one unified narrative scene where they interact with each other.');
+      parts.push('Think of it as telling a mini story with these elements.');
+      break;
+    default:
+      // No additional mode instructions
+      break;
+  }
+
+  // User input
+  parts.push(`Elements to include: "${userInput.trim()}"`);
+
+  // Final instruction
+  parts.push('Create the image now.');
+
+  return parts.join(' ');
 }
 
 /**
@@ -79,3 +100,9 @@ export function getPromptStyle(styleId: string): PromptStyle | undefined {
   return promptStyles.find((s) => s.id === styleId);
 }
 
+/**
+ * Gets a prompt mode by ID.
+ */
+export function getPromptMode(modeId: string): PromptMode | undefined {
+  return promptModes.find((m) => m.id === modeId);
+}

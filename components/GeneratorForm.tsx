@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { promptStyles } from '@/lib/prompts';
+import { promptStyles, promptModes } from '@/lib/prompts';
 
 interface GeneratorFormProps {
-  onGenerate: (prompt: string, count: number, styleId: string) => Promise<void>;
+  onGenerate: (prompt: string, count: number, styleId: string, modeId: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -12,11 +12,12 @@ export default function GeneratorForm({ onGenerate, isLoading }: GeneratorFormPr
   const [prompt, setPrompt] = useState('');
   const [count, setCount] = useState(3);
   const [styleId, setStyleId] = useState('minimalist');
+  const [modeId, setModeId] = useState('scene');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!prompt.trim() || isLoading) return;
-    await onGenerate(prompt, count, styleId);
+    await onGenerate(prompt, count, styleId, modeId);
   };
 
   return (
@@ -33,7 +34,7 @@ export default function GeneratorForm({ onGenerate, isLoading }: GeneratorFormPr
           id="prompt"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Describe your image... e.g., 'A friendly cat reading a book'"
+          placeholder="Enter words to combine... e.g., 'rug, mug, bug'"
           rows={3}
           className="w-full px-4 py-3 rounded-xl border-2 border-warmth-200 dark:border-warmth-700/50 
                      bg-white dark:bg-warmth-900/30 
@@ -46,7 +47,7 @@ export default function GeneratorForm({ onGenerate, isLoading }: GeneratorFormPr
         />
       </div>
 
-      {/* Style and Count Row */}
+      {/* Style and Mode Row */}
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Style Dropdown */}
         <div className="flex-1 space-y-2">
@@ -70,14 +71,42 @@ export default function GeneratorForm({ onGenerate, isLoading }: GeneratorFormPr
           >
             {promptStyles.map((style) => (
               <option key={style.id} value={style.id}>
-                {style.label} — {style.description}
+                {style.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Mode Dropdown */}
+        <div className="flex-1 space-y-2">
+          <label
+            htmlFor="mode"
+            className="block text-sm font-medium text-warmth-700 dark:text-warmth-200"
+          >
+            Mode
+          </label>
+          <select
+            id="mode"
+            value={modeId}
+            onChange={(e) => setModeId(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border-2 border-warmth-200 dark:border-warmth-700/50 
+                       bg-white dark:bg-warmth-900/30 
+                       text-warmth-800 dark:text-warmth-100
+                       focus:border-warmth-400 dark:focus:border-warmth-500 
+                       focus:ring-2 focus:ring-warmth-200 dark:focus:ring-warmth-700/30
+                       transition-all duration-200 outline-none cursor-pointer"
+            disabled={isLoading}
+          >
+            {promptModes.map((mode) => (
+              <option key={mode.id} value={mode.id}>
+                {mode.label}
               </option>
             ))}
           </select>
         </div>
 
         {/* Count Input */}
-        <div className="w-full sm:w-32 space-y-2">
+        <div className="w-full sm:w-28 space-y-2">
           <label
             htmlFor="count"
             className="block text-sm font-medium text-warmth-700 dark:text-warmth-200"
@@ -155,4 +184,3 @@ export default function GeneratorForm({ onGenerate, isLoading }: GeneratorFormPr
     </form>
   );
 }
-

@@ -1,7 +1,7 @@
 import { google } from '@ai-sdk/google';
 import { generateText } from 'ai';
 import { NextRequest, NextResponse } from 'next/server';
-import { buildPrompt, getPromptStyle } from '@/lib/prompts';
+import { buildPrompt, getPromptStyle, getPromptMode } from '@/lib/prompts';
 
 // Extend the GeneratedFile type to include base64Data property
 interface GeneratedFileWithBase64 {
@@ -25,12 +25,13 @@ interface GenerateRequestBody {
   prompt: string;
   count: number;
   styleId: string;
+  modeId: string;
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body: GenerateRequestBody = await request.json();
-    const { prompt, count, styleId } = body;
+    const { prompt, count, styleId, modeId } = body;
 
     // Validate prompt
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
@@ -56,10 +57,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Build the final prompt with style template
-    const finalPrompt = buildPrompt(styleId, prompt.trim());
+    // Validate modeId
+    if (!modeId || !getPromptMode(modeId)) {
+      return NextResponse.json(
+        { message: 'Invalid modeId. Please select a valid mode.' },
+        { status: 400 }
+      );
+    }
 
-    console.log('[Generate] Request received:', { prompt, count, styleId });
+    // Build the final prompt with style and mode
+    const finalPrompt = buildPrompt(styleId, modeId, prompt.trim());
+
+    console.log('[Generate] Request received:', { prompt, count, styleId, modeId });
     console.log('[Generate] Final prompt:', finalPrompt);
 
     // Use Gemini 3 with speed-optimized parameters (same as working example)
@@ -128,6 +137,7 @@ export async function POST(request: NextRequest) {
       images: images,
       count: images.length,
       style: styleId,
+      mode: modeId,
     });
   } catch (error) {
     console.error('Image generation error:', error);
