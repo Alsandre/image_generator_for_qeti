@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom selection colors */
+::selection {
+  background-color: rgba(241, 154, 94, 0.3);
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar for dark mode */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(241, 154, 94, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 154, 94, 0.5);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(241, 154, 94, 0.2);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 154, 94, 0.4);
+}
+
+/* Body transitions for theme switching */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Subtle background pattern */
+.bg-pattern {
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(241, 154, 94, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(251, 113, 133, 0.06) 0%, transparent 50%);
+}
+
+.dark .bg-pattern {
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(241, 154, 94, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(251, 113, 133, 0.04) 0%, transparent 50%);
+}
+
+/* Animation for fade-in */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+/* Subtle heart decoration */
+.heart-decoration::before {
+  content: '♥';
+  position: absolute;
+  font-size: 0.5rem;
+  color: rgba(251, 113, 133, 0.4);
+  animation: gentle-float 3s ease-in-out infinite;
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
